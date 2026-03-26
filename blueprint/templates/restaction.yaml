@@ -1,0 +1,90 @@
+apiVersion: templates.krateo.io/v1
+kind: RESTAction
+metadata:
+  name: {{ .Release.Name }}-rs
+spec:
+  api:
+    - name: combinations
+      path: "/api"
+      verb: GET
+      filter: >
+        [
+          ( [64, 128, 256, 512, 1024][] as $b |
+            [64, 256, 1024, 4096][] as $m |
+            [0, 1, 2, 3][] as $g |
+            { batch: $b, model: $m, gpu: $g } )
+        ]
+
+    - name: predictions
+      dependsOn:
+        name: combinations
+        iterator: ".combinations"
+      path: "/v1/models/kserve-krateo-fbk-dura:predict"
+      verb: POST
+      endpointRef:
+        name: {{ .Release.Name }}-predict-dura
+        namespace: {{ .Release.Namespace }}
+      headers:
+        - "Content-Type: application/json"
+      payload: >
+        ${ { "instances": [[.batch, .model, .gpu]] } }
+
+    - name: predictionsMem
+      dependsOn:
+        name: combinations
+        iterator: ".combinations"
+      path: "/v1/models/kserve-krateo-fbk-mema:predict"
+      verb: POST
+      endpointRef:
+        name: {{ .Release.Name }}-predict-mema
+        namespace: {{ .Release.Namespace }}
+      headers:
+        - "Content-Type: application/json"
+      payload: >
+        ${ { "instances": [[.batch, .model]] } }
+
+  # Merge inputs and inference results into the Table widget data format
+  filter: >
+    {
+      "predictions": [
+        range(0; .combinations | length) as $i |
+        [
+          {
+            "valueKey": "batch_size",
+            "kind": "jsonSchemaType",
+            "type": "integer",
+            "numberValue": .combinations[$i].batch
+          },
+          {
+            "valueKey": "model_size",
+            "kind": "jsonSchemaType",
+            "type": "integer",
+            "numberValue": .combinations[$i].model
+          },
+          {
+            "valueKey": "gpu_type",
+            "kind": "jsonSchemaType",
+            "type": "string",
+            "stringValue": (
+            if .combinations[$i].gpu == 0 then "gpu-L40S" 
+            elif .combinations[$i].gpu == 1 then "A40" 
+            elif .combinations[$i].gpu == 2 then "Quadro RTX 8000" 
+            elif .combinations[$i].gpu == 3 then "V100" 
+            else (.combinations[$i].gpu | tostring) end
+          )
+          },
+          {
+            "valueKey": "predicted_runtime",
+            "kind": "jsonSchemaType",
+            "type": "string",
+            "stringValue": (((.predictions[$i].predictions[0] * 100 | round) / 100 | tostring) + " seconds")
+          },
+          {
+            "valueKey": "predicted_memory",
+            "kind": "jsonSchemaType",
+            "type": "string",
+            "stringValue": (((.predictionsMem[$i].predictions[0] * 100 | round) / 100 | tostring) + " GB")
+          }
+        ]
+      ]
+    }

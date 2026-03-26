@@ -1,0 +1,21 @@
+apiVersion: widgets.templates.krateo.io/v1beta1
+kind: NavMenuItem
+metadata:
+  name: {{ .Release.Name }}-nav
+spec:
+  widgetData:
+    allowedResources:
+      - pages
+    resourceRefId: runtime-predictions-page
+    label: Runtime Predictions
+    icon: fa-robot
+    path: /runtime-predictions
+    order: 10
+  resourcesRefs:
+    items:
+      - id: runtime-predictions-page
+        apiVersion: widgets.templates.krateo.io/v1beta1
+        name: {{ .Release.Name }}-page
+        namespace: {{ .Release.Namespace }}
+        resource: pages
+        verb: GET

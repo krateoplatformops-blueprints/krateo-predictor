@@ -1,0 +1,26 @@
+apiVersion: widgets.templates.krateo.io/v1beta1
+kind: Page
+metadata:
+  name: {{ .Release.Name }}-page
+spec:
+  widgetData:
+    allowedResources:
+      - tables
+      - filters
+    items:
+      - resourceRefId: runtime-predictions-filter
+      - resourceRefId: runtime-predictions-table
+  resourcesRefs:
+    items:
+      - id: runtime-predictions-filter
+        apiVersion: widgets.templates.krateo.io/v1beta1
+        resource: filters
+        name: {{ .Release.Name }}-filter
+        namespace: {{ .Release.Namespace }}
+        verb: GET
+      - id: runtime-predictions-table
+        apiVersion: widgets.templates.krateo.io/v1beta1
+        name: {{ .Release.Name }}-table
+        namespace: {{ .Release.Namespace }}
+        resource: tables
+        verb: GET

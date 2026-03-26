@@ -1,0 +1,27 @@
+apiVersion: widgets.templates.krateo.io/v1beta1
+kind: Table
+metadata:
+  name: {{ .Release.Name }}-table
+spec:
+  apiRef:
+    name: {{ .Release.Name }}-rs
+    namespace: {{ .Release.Namespace }}
+  widgetData:
+    prefix: gpu-filter
+    allowedResources: []
+    pageSize: 10
+    data: []
+    columns:
+      - title: Batch Size
+        valueKey: batch_size
+      - title: Model Size
+        valueKey: model_size
+      - title: GPU Type
+        valueKey: gpu_type
+      - title: Predicted Runtime
+        valueKey: predicted_runtime
+      - title: Predicted Memory
+        valueKey: predicted_memory
+  widgetDataTemplate:
+    - forPath: data
+      expression: ${ .predictions }

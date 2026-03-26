@@ -1,0 +1,25 @@
+apiVersion: widgets.templates.krateo.io/v1beta1
+kind: Filters
+metadata:
+  name: {{ .Release.Name }}-filter
+spec:
+  widgetData:
+    prefix: gpu-filter
+    fields:
+      - label: GPU Type
+        name: 
+          - gpu_type
+        type: string
+        options:
+          - "gpu-L40S"
+          - "A40"
+          - "Quadro RTX 8000"
+          - "V100"
+      - label: Batch Size
+        name:
+          - batch_size
+        type: number
+      - label: Model Size
+        name:
+          - model_size
+        type: number

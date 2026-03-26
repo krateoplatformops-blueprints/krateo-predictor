@@ -1,0 +1,3 @@
+inferenceService:
+  duration: kserve-krateo-fbk-dura-predictor
+  memory: kserve-krateo-fbk-mema-predictor
